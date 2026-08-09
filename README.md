@@ -18,14 +18,20 @@ and rationale):
 - **Ingestion** (`ingestion/`): one module per source under
   `ingestion/sources/`. Each exposes a `sync(session)`-shaped function that
   upserts into Postgres. Free/working sources: `nflverse.py`, `sleeper.py`,
-  `news_feeds.py`, `fantasypros.py` (needs a cheap API key). Paid/scraper
-  sources are stubbed with `NotImplementedError` and a docstring describing
-  exactly what's needed to finish them.
+  `news_feeds.py`, `fantasypros.py` (needs a cheap API key), and
+  `ftn.py`'s `sync_free_charting` (FTN's play-level charting data --
+  play action, motion, blitzers, contested catches, drops, etc. -- pulled
+  free via `nfl_data_py.import_ftn_data()`/nflverse, no FTN subscription
+  needed for this slice of it). Paid/scraper sources are stubbed with
+  `NotImplementedError` and a docstring describing exactly what's needed to
+  finish them.
 - **Database** (`db/`): SQLAlchemy models + Alembic migrations. Core tables:
   `players` (canonical player, keyed by nflverse `gsis_id`),
   `player_external_ids` (crosswalk to every other source's player ID —
   populated for free via `nfl_data_py.import_ids()`), `player_stats_weekly`,
-  `rankings`, `news_items`, `ingestion_runs` (observability log for each job).
+  `play_charting` (free FTN play-level charting, game/play-context not yet
+  attributed to specific players), `rankings`, `news_items`,
+  `ingestion_runs` (observability log for each job).
 - **App** (`app/`): a small FastAPI + Jinja2 UI to browse players, their
   weekly stats, rankings by source, and recent news.
 - **Scheduling** (`.github/workflows/ingest.yml`): daily GitHub Actions

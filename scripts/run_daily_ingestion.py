@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from db.models import IngestionRun
 from db.session import SessionLocal
 from ingestion.registry import seed_sources
-from ingestion.sources import news_feeds, nflverse, sleeper
+from ingestion.sources import ftn, news_feeds, nflverse, sleeper
 
 
 def _run_job(session: Session, source_key: str, fn: Callable[[], int]) -> None:
@@ -57,6 +57,11 @@ def main() -> None:
             lambda: nflverse.sync_weekly_stats(session, [season, season - 1]),
         )
         _run_job(session, "sleeper_trending", lambda: sleeper.sync_trending(session))
+        _run_job(
+            session,
+            "ftn_free_charting",
+            lambda: ftn.sync_free_charting(session, [season, season - 1]),
+        )
 
         for feed_key in news_feeds.FEEDS:
             _run_job(session, feed_key, lambda k=feed_key: news_feeds.sync_feed(session, k))

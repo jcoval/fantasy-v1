@@ -167,6 +167,53 @@ class NewsItem(Base):
     player: Mapped["Player | None"] = relationship(back_populates="news_items")
 
 
+class PlayCharting(Base):
+    """Play-level charting from FTN (via nfl_data_py.import_ftn_data()), free through
+    nflverse. Game/play-context charting -- play action, motion, blitzers, contested
+    catches, etc. -- not per-player, since FTN's free nflverse export doesn't include a
+    player_id column. Attributing these to a specific passer/receiver would require
+    joining nflverse_play_id/nflverse_game_id against nflverse's play-by-play data
+    (not yet ingested here); a good next step once we want player-level charting
+    rather than team/game context.
+    """
+
+    __tablename__ = "play_charting"
+    __table_args__ = (
+        UniqueConstraint("nflverse_game_id", "nflverse_play_id", name="uq_charting_game_play"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nflverse_game_id: Mapped[str] = mapped_column(String(32), index=True)
+    nflverse_play_id: Mapped[int] = mapped_column(Integer, index=True)
+    season: Mapped[int] = mapped_column(Integer, index=True)
+    week: Mapped[int] = mapped_column(Integer, index=True)
+
+    starting_hash: Mapped[str | None] = mapped_column(String(4))
+    qb_location: Mapped[str | None] = mapped_column(String(4))
+    n_offense_backfield: Mapped[int | None]
+    n_defense_box: Mapped[int | None]
+    is_no_huddle: Mapped[bool | None]
+    is_motion: Mapped[bool | None]
+    is_play_action: Mapped[bool | None]
+    is_screen_pass: Mapped[bool | None]
+    is_rpo: Mapped[bool | None]
+    is_trick_play: Mapped[bool | None]
+    is_qb_out_of_pocket: Mapped[bool | None]
+    is_interception_worthy: Mapped[bool | None]
+    is_throw_away: Mapped[bool | None]
+    read_thrown: Mapped[str | None] = mapped_column(String(8))
+    is_catchable_ball: Mapped[bool | None]
+    is_contested_ball: Mapped[bool | None]
+    is_created_reception: Mapped[bool | None]
+    is_drop: Mapped[bool | None]
+    is_qb_sneak: Mapped[bool | None]
+    n_blitzers: Mapped[int | None]
+    n_pass_rushers: Mapped[int | None]
+    is_qb_fault_sack: Mapped[bool | None]
+
+    ingested_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class IngestionRun(Base):
     """Observability log for each ingestion job execution."""
 
