@@ -1,42 +1,77 @@
-# Player Quality Sources
+# Player Quality Sources — Final Sourcing Plan
 
-Research pass #1 for the fantasy football app: two sets of 10 sources we can pull from (via API, scraping, RSS, or manual review) to build a player-quality signal. Set A is broad, well-established "conventional wisdom" — high consensus, high visibility, good for a baseline/floor. Set B is sharper, more analytically driven, or closer to real-time edge — good for finding value the crowd hasn't priced in yet.
+This is the finalized source list for the app's "player quality" signal, after two research passes. It supersedes the original draft (see git history for that version). Structure:
 
-Handles/URLs below are current as of Aug 2026 research; verify before wiring up any scraper since people move outlets and sites redesign.
+1. **Foundation data layer** — free, structured, programmatic. Build our own metrics on top of this.
+2. **Set A — Conventional wisdom** — consensus/mainstream rankings, for a baseline/floor.
+3. **Set B — Insider, charting & camp-intel sources** — proprietary access (route charting, beat/camp sourcing, professional film grading, ex-scout perspective). This is the differentiated signal.
+4. **News-feed layer** — structured real-time player news, standing in for direct X/Twitter monitoring (see "Why not X" below).
 
-## Set A — Conventional Wisdom (consensus / mainstream)
+Handles/URLs current as of Aug 2026 research; verify before wiring up any integration since people move outlets and sites redesign.
 
-| # | Source | Why it's here | Link |
+## 1. Foundation data layer
+
+| Source | Access | Cost |
+|---|---|---|
+| **nflverse** (nflfastR / nflreadr / nflreadpy) | Open-source R/Python packages; play-by-play back to 1999, EPA/CPOE/air yards/participation, updated nightly in-season. No signup. | Free |
+
+## 2. Set A — Conventional Wisdom (consensus / mainstream)
+
+| # | Source | Why it's here | Access |
 |---|--------|----------------|------|
-| 1 | **FantasyPros Expert Consensus Rankings (ECR)** | Aggregates 100+ individual expert rankings into one number per player; the de facto industry baseline everyone compares against. | https://www.fantasypros.com/nfl/rankings/consensus-cheatsheets.php |
-| 2 | **ESPN Fantasy Football** (Mike Clay, Field Yates, Matt Bowen, Tristan H. Cockcroft) | Huge reach, in-house Total QBR/analytics team (Mike Clay) blended with traditional scouting voices. | https://www.espn.com/fantasy/football/ |
-| 3 | **CBS Sports Fantasy Football Today** (Dave Richard, Jamey Eisenberg, Heath Cummings) | Long-running, well-regarded consensus-adjacent rankings; daily podcast keeps takes current. | https://www.cbssports.com/fantasy/football/ |
-| 4 | **Yahoo Fantasy Football** (Liz Loza, Dalton Del Don) | Largest platform user base — rankings here effectively move market ADP for millions of casual-to-serious drafters. | https://football.fantasysports.yahoo.com/ |
-| 5 | **NBC Sports / Rotoworld (RotoBaller/Rotowire family)** | Classic "wire" service — fast-turnaround news-to-ranking translation, good proxy for mainstream reaction speed. | https://www.rotowire.com/football/ |
-| 6 | **The Athletic NFL/Fantasy** | Beat-writer-informed takes (practice reports, coach-speak) folded into fantasy analysis; more qualitative/scouting-driven. | https://www.nytimes.com/athletic/ |
-| 7 | **NFL.com Fantasy (Michael Fabiano and staff)** | League-official channel; rankings tend to track mainstream consensus closely, useful as a "crowd" check. | https://www.nfl.com/fantasy/ |
-| 8 | **The Fantasy Footballers (podcast)** | Most-listened-to fantasy podcast; reflects and shapes mainstream/casual-market sentiment. | https://www.thefantasyfootballers.com/ |
-| 9 | **Sleeper App consensus/ADP** | Not "expert" content per se, but real drafted-market ADP across a huge user base — a live behavioral read on conventional wisdom. | https://sleeper.com/ |
-| 10 | **Pro Football Focus (PFF) Fantasy** | Grades and rankings are data-informed but now mainstream/ubiquitous (licensed to broadcasts, ESPN, etc.) — the "average sharp" baseline. | https://www.pff.com/fantasy |
+| 1 | **FantasyPros Expert Consensus Rankings (ECR)** | Aggregates 100+ expert rankings into one number per player; industry baseline. | Real API, $8.99/mo (HOF tier) |
+| 2 | **ESPN Fantasy Football** (Mike Clay, Field Yates, Matt Bowen, Tristan H. Cockcroft) | Huge reach, in-house analytics (Mike Clay) blended with scouting voices. | Scraper/RSS, free |
+| 3 | **CBS Sports Fantasy Football Today** | Long-running consensus-adjacent rankings; daily podcast. | Scraper/RSS, free |
+| 4 | **Yahoo Fantasy Football** | Largest platform user base — rankings here move market ADP for millions. | Scraper/RSS, free |
+| 5 | **Rotowire/Rotoworld/RotoBaller** | Classic "wire" service — fast news-to-ranking translation. (Also doubles as our news-feed layer, see §4.) | RSS/XML/JSON feeds, free |
+| 6 | **The Athletic NFL/Fantasy** | Beat-writer-informed takes folded into fantasy analysis. (Also listed in Set B for its beat-writer/camp-intel value.) | Scraper, ~$8.99/mo (promos common) |
+| 7 | **NFL.com Fantasy** | League-official channel; tracks mainstream consensus closely. | Scraper/RSS, free |
+| 8 | **The Fantasy Footballers (podcast)** | Most-listened-to fantasy podcast; shapes mainstream sentiment. | Podcast RSS → transcription, free |
+| 9 | **Sleeper App consensus/ADP** | Real drafted-market ADP across a huge user base — live behavioral read on consensus. | Scraper, free |
+| 10 | **PFF Fantasy** | Data-informed but now mainstream/ubiquitous — the "average sharp" baseline. (Also listed in Set B for its charting/grading depth.) | Web only, $79.99–119.99/yr |
 
-## Set B — Unconventional / Sharp / Leading-Edge
+## 3. Set B — Insider, Charting & Camp-Intel Sources
 
-| # | Source | Why it's here | Link |
-|---|--------|----------------|------|
-| 1 | **PlayerProfiler** | Proprietary athletic/college-production metrics (Speed Score, College Dominator, Breakout Age) used to predict breakouts before box scores catch up. | https://www.playerprofiler.com/ |
-| 2 | **Reception Perception (Matt Harmon)** | Manual route-charting on every target for top WRs — a signal no box score captures; historically ahead of the market on route-runners. | https://receptionperception.com/ · https://x.com/MattHarmon_BYB |
-| 3 | **Establish The Run (Adam Levitan et al.)** | Subscription service built by DFS/betting-market sharps; blends Vegas lines and market pricing into rankings, explicitly contrarian to "expert consensus." | https://establishtherun.com/ |
-| 4 | **RotoViz** | Community of statistical modelers (Similarity Scores, Best Ball tools) — historically early on analytics-first player evaluation. | https://www.rotoviz.com/ |
-| 5 | **Fantasy Points Data Suite (Scott Barrett)** | Deep efficiency splits — targets vs. coverage type, YPRR, fantasy points per opportunity — built for people who want the "why" behind a ranking. | https://www.fantasypoints.com/nfl/tools |
-| 6 | **nflverse / nflfastR (Ben Baldwin, Sebastian Carl)** | Open-source play-by-play data + EPA/CPOE/success-rate metrics; the raw data layer most independent analysts (including several above) build on top of. | https://www.nflfastr.com/ · https://x.com/benbbaldwin |
-| 7 | **4for4 (Adam Harstad)** | Long-form, first-principles dynasty/redraft analysis that regularly pushes back on consensus (e.g. rookie WR breakout-rate research). | https://www.4for4.com/ · https://x.com/AdamHarstad |
-| 8 | **r/DynastyFF & r/fantasyfootball (Reddit)** | Crowd-sourced but skews toward highly engaged, stats-literate dynasty players — useful as an early-signal/sentiment source distinct from paid-media consensus. | https://reddit.com/r/DynastyFF · https://reddit.com/r/fantasyfootball |
-| 9 | **Underdog Network / Best Ball Twitter (Hayden Winks, Peter Overzet)** | Best-ball-specific ADP and roster-construction research; surfaces market inefficiencies redraft-focused consensus sources miss. | https://underdognetwork.com/ · https://x.com/Hayden_Winks |
-| 10 | **Sharp Football Analysis (Rich Hribar)** | Weekly "The Worksheet" column mines advanced team/usage data (personnel groupings, route participation) for edges before they're priced into rankings. | https://www.sharpfootballanalysis.com/fantasy/ |
+Refined criteria: sources whose edge comes from *proprietary access or labor* — route charting, camp/beat sourcing, professional film grading, ex-front-office perspective — not just stat modeling.
 
-## Notes / open questions for next step
+| # | Source | What makes it "insider" | Access / Cost |
+|---|---|---|---|
+| 1 | **PFF (PFF+)** | Charting team grades every player on every play; many analysts are ex-scouting-dept hires; NFL teams license this data. | Web only, $79.99–119.99/yr (no public API; enterprise API is a separate B2B deal) |
+| 2 | **The Athletic** | Dedicated beat writer per NFL team living at camp; fantasy desk translates beat intel into rankings/waiver calls. | Scraper, ~$8.99/mo |
+| 3 | **Reception Perception (Matt Harmon)** | Manual route-charting (man/zone win rates) on every target for top WRs. | Data tables, scraper-friendly, $19.99/yr |
+| 4 | **FTN Data** | Professional charting staff logs routes, coverage shells, pressure, personnel on every play. | CSV export $59.99–69.99/yr; full API $599/yr |
+| 5 | **Matt Waldman's Rookie Scouting Portfolio (RSP)** | Independent film scout; 1,000+ pages of play-by-play scouting notes per class, cited by NFL scouts. | PDF publication, ~$20–25/yr, manual/LLM-ingest |
+| 6 | **ESPN NFL Nation + fantasy desk** (Jeremy Fowler, Dan Graziano, Ben Solak tour every camp) | Direct camp access reported by staff physically on-site. | Scraper/RSS, free (some behind ESPN+) |
+| 7 | **The 33rd Team** | Written by former GMs/execs/scouts (Bill Polian, Mike Tannenbaum, Rick Spielman) — true front-office perspective. | Scraper/RSS, mostly free |
+| 8 | **The Draft Network / Dynasty Nerds Film Room** | Ex-scout-run outlets doing traditional scouting-dept-style evaluation for dynasty rookie rankings. | Scraper, free–low cost |
+| 9 | **Locked On [Team] podcast network** | Daily local-beat podcast for all 32 teams — distributed team-insider network. | Podcast RSS → Whisper transcription + LLM summarization, free |
+| 10 | **NFL Network Insiders** (Ian Rapoport, Tom Pelissero, Mike Garafolo) | Fastest-breaking roster/depth-chart/role news. | Captured via news-feed layer (§4), not direct X — see below |
 
-- Several Set B sources are subscription/paywalled (Establish The Run, PFF+, Fantasy Points+) — need to decide whether we manually curate from these or find public proxies (free Twitter/X threads, free-tier rankings).
-- `nflverse`/`nflfastR` is the one source here that's actually a *data pipeline*, not commentary — it's the best candidate for programmatic ingestion into our own model rather than scraping opinions.
-- Reddit and Twitter/X sources are sentiment/qualitative and would need an LLM summarization step rather than structured scraping.
-- Suggest next deciding: (a) tech stack for the app, (b) whether "player quality" score is our own composite model vs. an aggregation of these sources' rankings, (c) how sources get ingested (API, RSS, manual weekly curation).
+**Starter budget for the paid tier of this list**: PFF+ ($80–120) + The Athletic (~$100) + Reception Perception ($20) + FTN CSV tier ($60) + RSP ($20) ≈ **$280–320/yr**. Items 6–9 are free (scraper/LLM effort only).
+
+## 4. News-feed layer (replaces direct X/Twitter ingestion)
+
+**Why not X:** two hard blockers, not just preference.
+- **Technical**: this dev environment's network egress proxy blocks `x.com` outright — confirmed by a direct fetch attempt (`EGRESS_BLOCKED`). No scraper or fetch built here can reach it.
+- **Economic**: as of Feb 2026, X retired the flat $200/mo API tier for new developers. New developers are pay-per-use only — $0.005/read, $0.015–0.20/post, **no free tier** — an open-ended recurring cost for what amounts to secondary coverage.
+
+**Substitute**: Rotowire / Rotoworld (NBC Sports) / RotoBaller already run real-time, structured player-news feeds (RSS/XML/JSON, free) whose entire function is capturing what insiders like Rapoport/Pelissero/Schefter break — usually within minutes — and turning it into a clean record (player, team, headline, source, timestamp). This gets the same signal as monitoring those accounts directly, without touching X. The route-charting/analyst crowd (Harmon, Barrett, Baldwin, Harstad) publish their real findings as full articles on outlets already in Set B/A — X there is just a teaser channel, so nothing meaningful is lost by skipping it.
+
+| Source | Access | Cost |
+|---|---|---|
+| RotoWire player news | RSS/XML/JSON feed | Free |
+| Rotoworld (NBC Sports) player news | Scraper/RSS | Free |
+| RotoBaller player news | RSS/JSON feed | Free |
+
+## Ingestion architecture implications
+
+- **Structured/programmatic** (real APIs or clean exports): nflverse, FantasyPros, FTN (CSV or API tier), Rotowire/Rotoworld/RotoBaller news feeds.
+- **Scraper required** (logged-in or plain HTML, no API): ESPN, CBS, Yahoo, NFL.com, The Athletic, PFF, Reception Perception, The 33rd Team, Draft Network/Dynasty Nerds, Sleeper.
+- **LLM extraction required** (prose/audio, not data): RSP (PDF), Locked On podcasts (audio → Whisper transcript → LLM), The Athletic/ESPN camp-report articles (prose → LLM-extracted depth-chart/usage signals), The 33rd Team articles.
+- **Excluded**: direct X/Twitter monitoring (network-blocked here + bad unit economics; covered indirectly via the news-feed layer).
+
+## Open decisions for next step
+
+- Tech stack for the app (backend/DB/frontend, scheduling for daily jobs).
+- Whether "player quality" is our own composite model vs. an aggregation/weighting of these sources' outputs.
+- Confirm the paid-source shopping list (§3 budget) so credentials can be requested once signed up.
