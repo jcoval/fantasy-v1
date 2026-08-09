@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}News - Fantasy Player Quality{% endblock %}
+{% block content %}
+  <h1>Recent news</h1>
+  <table>
+    <thead><tr><th>Source</th><th>Player</th><th>Headline</th><th>Published</th></tr></thead>
+    <tbody>
+      {% for item, source, player in news %}
+        <tr>
+          <td>{{ source.name }}</td>
+          <td>{% if player %}<a class="player-link" href="/players/{{ player.id }}">{{ player.full_name }}</a>{% else %}<span class="muted">{{ item.raw_player_name or "unmatched" }}</span>{% endif %}</td>
+          <td>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.headline }}</a>{% else %}{{ item.headline }}{% endif %}</td>
+          <td class="muted">{{ item.published_at.strftime("%Y-%m-%d %H:%M") if item.published_at else "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No news ingested yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

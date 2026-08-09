@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ player.full_name }} - Fantasy Player Quality{% endblock %}
+{% block content %}
+  <p><a href="/">&larr; All players</a></p>
+  <h1>{{ player.full_name }} <span class="pill">{{ player.position or "-" }}</span> <span class="muted">{{ player.team or "-" }}</span></h1>
+
+  <h2>Recent weekly stats</h2>
+  <table>
+    <thead>
+      <tr><th>Season</th><th>Wk</th><th>Team</th><th>Tgt</th><th>Rec</th><th>Rec Yds</th><th>Rush Yds</th><th>PPR pts</th></tr>
+    </thead>
+    <tbody>
+      {% for s in weekly_stats %}
+        <tr>
+          <td>{{ s.season }}</td><td>{{ s.week }}</td><td>{{ s.team or "-" }}</td>
+          <td>{{ s.targets if s.targets is not none else "-" }}</td>
+          <td>{{ s.receptions if s.receptions is not none else "-" }}</td>
+          <td>{{ "%.0f"|format(s.receiving_yards) if s.receiving_yards is not none else "-" }}</td>
+          <td>{{ "%.0f"|format(s.rushing_yards) if s.rushing_yards is not none else "-" }}</td>
+          <td>{{ "%.1f"|format(s.fantasy_points_ppr) if s.fantasy_points_ppr is not none else "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="muted">No weekly stats ingested yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Rankings by source</h2>
+  <table>
+    <thead><tr><th>Source</th><th>Format</th><th>Season</th><th>Week</th><th>Rank</th><th>Tier</th><th>Fetched</th></tr></thead>
+    <tbody>
+      {% for ranking, source in rankings %}
+        <tr>
+          <td>{{ source.name }}</td><td>{{ ranking.format }}</td><td>{{ ranking.season }}</td>
+          <td>{{ ranking.week if ranking.week is not none else "ROS/Preseason" }}</td>
+          <td>{{ ranking.rank if ranking.rank is not none else "-" }}</td>
+          <td>{{ ranking.tier if ranking.tier is not none else "-" }}</td>
+          <td class="muted">{{ ranking.fetched_at.strftime("%Y-%m-%d") if ranking.fetched_at else "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="muted">No rankings ingested yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>News</h2>
+  <table>
+    <thead><tr><th>Source</th><th>Headline</th><th>Published</th></tr></thead>
+    <tbody>
+      {% for item, source in news %}
+        <tr>
+          <td>{{ source.name }}</td>
+          <td>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.headline }}</a>{% else %}{{ item.headline }}{% endif %}</td>
+          <td class="muted">{{ item.published_at.strftime("%Y-%m-%d") if item.published_at else "-" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">No news ingested yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

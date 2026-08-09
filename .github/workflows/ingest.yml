@@ -1,0 +1,41 @@
+name: Daily ingestion
+
+on:
+  schedule:
+    # 10:00 UTC daily (~5-6am US Eastern depending on DST). GitHub Actions
+    # cron can lag during high-load periods; treat this as "roughly daily,"
+    # not exact-time.
+    - cron: "0 10 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run database migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: alembic upgrade head
+
+      - name: Run daily ingestion
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FANTASYPROS_API_KEY: ${{ secrets.FANTASYPROS_API_KEY }}
+          PFF_EMAIL: ${{ secrets.PFF_EMAIL }}
+          PFF_PASSWORD: ${{ secrets.PFF_PASSWORD }}
+          ATHLETIC_EMAIL: ${{ secrets.ATHLETIC_EMAIL }}
+          ATHLETIC_PASSWORD: ${{ secrets.ATHLETIC_PASSWORD }}
+          RECEPTION_PERCEPTION_EMAIL: ${{ secrets.RECEPTION_PERCEPTION_EMAIL }}
+          RECEPTION_PERCEPTION_PASSWORD: ${{ secrets.RECEPTION_PERCEPTION_PASSWORD }}
+          FTN_API_KEY: ${{ secrets.FTN_API_KEY }}
+        run: python -m scripts.run_daily_ingestion

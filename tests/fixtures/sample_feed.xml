@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample NFL News Feed</title>
+    <item>
+      <title>Ja'Marr Chase (hamstring) is questionable for Sunday</title>
+      <link>https://example.com/news/1</link>
+      <description>Chase was limited in practice Friday.</description>
+      <pubDate>Fri, 07 Aug 2026 18:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Bengals elevate practice squad WR ahead of Week 1</title>
+      <link>https://example.com/news/2</link>
+      <description>A depth move with no direct fantasy relevance yet.</description>
+      <pubDate>Fri, 07 Aug 2026 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Players - Fantasy Player Quality{% endblock %}
+{% block content %}
+  <h1>Players <span class="muted">({{ latest_season }} season)</span></h1>
+  <form class="filters" method="get">
+    <input type="text" name="q" placeholder="Search name" value="{{ q }}">
+    <select name="position">
+      <option value="">All positions</option>
+      {% for p in positions %}
+        <option value="{{ p }}" {% if p == selected_position %}selected{% endif %}>{{ p }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th>Player</th><th>Pos</th><th>Team</th>
+        <th>Season pts (PPR)</th><th>FantasyPros ECR</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><a class="player-link" href="/players/{{ row.player.id }}">{{ row.player.full_name }}</a></td>
+          <td>{{ row.player.position or "-" }}</td>
+          <td>{{ row.player.team or "-" }}</td>
+          <td>{{ "%.1f"|format(row.season_points_ppr) if row.season_points_ppr is not none else "-" }}</td>
+          <td>{{ row.fp_rank if row.fp_rank is not none else "-" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
